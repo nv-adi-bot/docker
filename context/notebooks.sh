@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Copyright (c) 2023-2026, NVIDIA CORPORATION.
+# Copyright (c) 2023-2026, NVIDIA CORPORATION & AFFILIATES. All rights reserved.
 
 # Clones repos with notebooks & compiles notebook test dependencies
 # Requires environment variables:
@@ -29,7 +29,12 @@ for REPO in "${NOTEBOOK_REPOS[@]}"; do
         cp -rL "$SOURCE" "$DESTINATION"
     fi
 
-    if [[ "${REPO}" == "cugraph" ]]; then
+    if [[ "${REPO}" == "cudf" ]]; then
+        # cudf removed its 'test_notebooks' file key in NVIDIA/cudf#26412. Its notebooks only need
+        # cudf, ipython and notebook, which the cuml and cugraph notebook dependencies already include.
+        echo "Skipping dfg on $REPO (no notebook file-key)"
+        continue
+    elif [[ "${REPO}" == "cugraph" ]]; then
         FILE_KEY="run_notebooks"
     else
         FILE_KEY="test_notebooks"
